@@ -67,13 +67,13 @@ while (1):
     if plot:
         fftdataset.closeDPSSubsetplot()
     if (button in newplots):
-        if (button=='.'):  fftdataset.next()
+        if (button=='.'):  next(fftdataset)
         if (button==','):  fftdataset.prev()
         if (button=='g'):
-            fftdataset.goto(float(raw_input(\
+            fftdataset.goto(float(input(\
                 "Enter the frequency (Hz) to go to:")))
         if (button=='t'):
-            numoftopvalues = int(raw_input(\
+            numoftopvalues = int(input(\
                 "Enter the new number of top values:"))
         if (button=='2'):
             fftdataset.goto(float((fftdataset.DPS.fhifreq+fftdataset.DPS.flowfreq)/2.0*2))
@@ -113,7 +113,7 @@ while (1):
                 j = ijindex
             else:
                 j = ijindex - len(HTAccumulator[0])
-            print ijindex, HTAccumulator.shape, i, j, HTAccumulator[i,j], HTAccTop
+            print(ijindex, HTAccumulator.shape, i, j, HTAccumulator[i,j], HTAccTop)
             fftdataset.cleardschunk()
 
         #  Enable point and line plotting
@@ -136,14 +136,14 @@ while (1):
             points.append((x, y))
             if len(points) == 2:
                 slope = (points[0][1] - points[1][1]) / (points[0][0] - points[1][0])
-                print "Points : ", points[0], ", ", points[1]
-                print "Slope = ", slope
+                print("Points : ", points[0], ", ", points[1])
+                print("Slope = ", slope)
                 if slope:
-                    print "Fdot = ", 1.0/slope * 100.0/fftdataset.DPS.obstime
+                    print("Fdot = ", 1.0/slope * 100.0/fftdataset.DPS.obstime)
                 points = []
 
         if (button=='l'):
-            print fftdataset.GridHTSearch()
+            print(fftdataset.GridHTSearch())
         plot = 1
         if (button=='d'):  scantype = 3
         if (button=='r'):  scantype = 1

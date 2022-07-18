@@ -52,8 +52,8 @@ if __name__=="__main__":
     pred_mean = harm
     pred_std  = np.sqrt(harm)
     am = powers.argmax()
-    print "%-3d harms summed:  Max pow = %-6.1f at harm %-6.2f (S/N = %6.2f)" % \
-          (harm, powers[am], am/lofreq, (powers[am]-pred_mean)/pred_std)
+    print("%-3d harms summed:  Max pow = %-6.1f at harm %-6.2f (S/N = %6.2f)" % \
+          (harm, powers[am], am/lofreq, (powers[am]-pred_mean)/pred_std))
 
     # Initialize the harmonic summing generator
     harmsum = harm_fold(powers)
@@ -61,14 +61,14 @@ if __name__=="__main__":
     # Now start the harmonic sums
     while harm < 128:
         # Call the next harmonic fold
-        (harm, powers) = harmsum.next()
+        (harm, powers) = next(harmsum)
         pred_mean = harm
         pred_std  = np.sqrt(harm)
         # If amp=0, the following should confirm that we understand the statistics
         # print powers.mean(), pred_mean, powers.std(), pred_std
         am = powers.argmax()
-        print "%-3d harms summed:  Max pow = %-6.1f at harm %-6.2f (S/N = %6.2f)" % \
-              (harm, powers[am], am/lofreq, (powers[am]-pred_mean)/pred_std)
+        print("%-3d harms summed:  Max pow = %-6.1f at harm %-6.2f (S/N = %6.2f)" % \
+              (harm, powers[am], am/lofreq, (powers[am]-pred_mean)/pred_std))
         if plot:
             plotxy(powers, rangey=[0.0, 1.1*powers.max()], labx="Freq", laby="Power")
             closeplot()

@@ -39,7 +39,7 @@ class searchDPS:
         self.DPS.gotoSubset(freq)
         self.dschunk = self.DPS.getSubset()
 
-    def next(self):
+    def __next__(self):
         self.DPS.nextSubset()
         self.dschunk = self.DPS.getSubset()
 
@@ -358,7 +358,7 @@ class searchDPS:
     # Plots known pulsars labels
     def plot_psrs(self):
         ppgplot.pgsci(2)
-        for k, v in self.psrs_dict.items():
+        for k, v in list(self.psrs_dict.items()):
             multipliers = np.asarray([4.0,3.0,2.0,1.0,0.5,0.3333,0.25,0.2])
             freqs = v*multipliers
             for freq, multiplier in zip(freqs, multipliers):
@@ -379,17 +379,17 @@ class searchDPS:
                rangex=[self.DPS.flowfreq,self.DPS.fhifreq], labx='Frequency (Hz)',
                laby='Interval', image='antigrey', id=1, aspect=0.66, device='/XWIN')
         if comdist == 1:
-            print self.computedistanceECRR(numoftopvaules,1)
+            print(self.computedistanceECRR(numoftopvaules,1))
         elif comdist == 2:
-            print self.computedistanceECSU(numoftopvaules,1)
+            print(self.computedistanceECSU(numoftopvaules,1))
         elif comdist == 3:
-            print self.computedistance(numoftopvaules,1)
+            print(self.computedistance(numoftopvaules,1))
         self.plot_psrs()
 
         if 0: #m + b != 0:
             x1 = self.DPS.flowfreq/4
             x2 = self.DPS.fhifreq/4
-            print x1, x2
+            print(x1, x2)
             ppgplot.pgline(np.asarray([x1,x2]),
                            np.asarray([m * x1 + b, m * x2 + b]))
             ppgplot.pgline(np.asarray([x1,x2]),
@@ -409,7 +409,7 @@ class searchDPS:
                rangex=[self.DPS.flowfreq,self.DPS.fhifreq], labx='Frequency (Hz)',
                laby='Interval', image='antigrey', id=1, aspect=0.66, device=self.DPS.basefilename+"_"+str(self.DPS.freq*0.25)+".ps/CPS")
         self.computedistanceECRR(4,1)
-        print "...candidate found! Plot is",self.DPS.basefilename+"_"+str(self.DPS.freq*0.25)+".ps"
+        print("...candidate found! Plot is",self.DPS.basefilename+"_"+str(self.DPS.freq*0.25)+".ps")
         closeplot()
 
     def closeDPSSubsetplot(self):
@@ -450,9 +450,9 @@ class searchDPS:
         for i in range(thetaSteps):
             thetaList[i] = thetaMin + increment*i
         thetaList = map(None,
-                        range(thetaSteps),
-                        map(np.cos, thetaList),
-                        map(np.sin, thetaList) )
+                        list(range(thetaSteps)),
+                        list(map(np.cos, thetaList)),
+                        list(map(np.sin, thetaList)) )
 
         # maxsize is the magnitude of the largest possible rho value.
         maxsize=(xsize+ysize)*np.sqrt(2)/2
@@ -478,7 +478,7 @@ class searchDPS:
                             A[theta, rho] = A[theta, rho] + value
                             break
                         except ValueError:
-                            print theta, rho
+                            print(theta, rho)
 
         return A
 
@@ -514,9 +514,9 @@ class searchDPS:
         for i in range(thetaSteps):
             thetaList[i] = thetaMin + increment*i
         thetaList=map(None,
-                      range(thetaSteps),
-                      map(np.cos, thetaList),
-                      map(np.sin, thetaList) )
+                      list(range(thetaSteps)),
+                      list(map(np.cos, thetaList)),
+                      list(map(np.sin, thetaList)) )
 
         # maxsize is the magnitude of the largest possible rho value.
         maxsize=(xsize+ysize)*np.sqrt(2)/2
@@ -543,7 +543,7 @@ class searchDPS:
                             A[theta, rho] = A[theta, rho] + value
                             break
                         except ValueError:
-                            print theta, rho
+                            print(theta, rho)
 
         return A
 

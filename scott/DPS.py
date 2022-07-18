@@ -101,13 +101,13 @@ class DPS:
     def __init__(self, inputfilenm, numints=30, numharms=4, zmax=20, interbin=True):
         if inputfilenm.endswith(".pick"):  # Read a pickle file
             self.basefilename = inputfilenm[:-5]
-            print "Reading DPS from '%s'" % inputfilenm
+            print("Reading DPS from '%s'" % inputfilenm)
             (self.DPS, self.rbins, self.freqs,
              self.numints, self.Nint, self.Tint, self.dr) = \
              pickle.load(open(inputfilenm))
-            print "  numints = %d, Nint = %d" % (self.numints, self.Nint)
-            print "  Tobs = %.12g sec, Tint = %.12g sec" % (self.Tint*self.numints,
-                                                          self.Tint)
+            print("  numints = %d, Nint = %d" % (self.numints, self.Nint))
+            print("  Tobs = %.12g sec, Tint = %.12g sec" % (self.Tint*self.numints,
+                                                          self.Tint))
         elif inputfilenm.endswith(".dat"): # Create from a .dat file
             self.basefilename = inputfilenm[:-4]
             inf = presto.read_inffile(self.basefilename)
@@ -117,13 +117,13 @@ class DPS:
             self.Nint = choose_N_less(inf.N / self.numints)
             self.Tint = self.Nint * inf.dt
 
-            print "Creating DPS from '%s'" % inputfilenm
-            print "  Nobs = %d, Nint = %d" % (inf.N, self.Nint)
-            print "  Tobs = %.12g sec, Tint = %.12g sec" % (self.T, self.Tint)
+            print("Creating DPS from '%s'" % inputfilenm)
+            print("  Nobs = %d, Nint = %d" % (inf.N, self.Nint))
+            print("  Tobs = %.12g sec, Tint = %.12g sec" % (self.T, self.Tint))
 
-            if (zmax>0): print "  Searching ffdot plane to zmax = %d" % zmax
-            if interbin: print "  Using interbinning"
-            print "  Summing %d harmonics" %numharms
+            if (zmax>0): print("  Searching ffdot plane to zmax = %d" % zmax)
+            if interbin: print("  Using interbinning")
+            print("  Summing %d harmonics" %numharms)
             self.fft_len = self.Nint / 2
 
             numr = 200
@@ -142,7 +142,7 @@ class DPS:
                                 dtype=np.float32)
             # Now walk through the input file
             for ii in range(self.numints):
-                print "    Working on interval", ii+1
+                print("    Working on interval", ii+1)
                 chunk = scipy.io.fread(self.data, self.Nint, "f") #4-bytes?
                 chunk_fft = presto.rfft(chunk)
                 if (zmax==0 and not interbin):
@@ -164,7 +164,7 @@ class DPS:
                     harm = 1
                     harmsum = harm_fold(self.DPS[ii])
                     while harm < numharms:
-                        (harm, powers) = harmsum.next()
+                        (harm, powers) = next(harmsum)
                     self.DPS[ii] = powers
 
             self.rbins = np.arange(len(self.DPS[0]))*dr

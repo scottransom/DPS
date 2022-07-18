@@ -51,12 +51,12 @@ def gotoharms(freq):
 #    harms = [0.5, 1.0/3, 0.25, 0.125, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
     for harm in harms:
         try: goto(freq*harm)
-        except IndexError: print "This harmonic (%i) is out of bounds."%(int(harm))
+        except IndexError: print("This harmonic (%i) is out of bounds."%(int(harm)))
 #    goto(freq*16)
 
 def known_psrs(freqs):
     flags = []
-    harms = range(1,17)+[32]
+    harms = list(range(1,17))+[32]
     fracs = [1.0, 1.5, 8.0/5, 1/6.0, 8/7.0, 4.0/3]
     for freq in freqs:
         for frac in fracs:
@@ -76,11 +76,11 @@ if __name__ == "__main__":
     numsamples = info[4]
     intervallength = info[5]
     dr = info[6]
-    print "Using pickled array!\n%d intervals\n%d samples per interval" %(numintervals, numsamples)
-    print "\nInitializing dynamic spectrum on %s" % (picklefile)
+    print("Using pickled array!\n%d intervals\n%d samples per interval" %(numintervals, numsamples))
+    print("\nInitializing dynamic spectrum on %s" % (picklefile))
     flags = known_psrs(Ter5freqs)
     while(1):
-        freq = float(raw_input("\nEnter spin frequency (Hz): "))
+        freq = float(input("\nEnter spin frequency (Hz): "))
         goto(freq)
         gotoharms(freq)
 #        makeplot(freq)

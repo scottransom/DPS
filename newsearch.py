@@ -43,7 +43,7 @@ class SearchDPS:
 
         self.picklefile = DPS
         self.basefilename = self.picklefile[:self.picklefile.find(".pick")]
-        print "\nInitializing dynamic spectrum on %s" % (self.picklefile)
+        print("\nInitializing dynamic spectrum on %s" % (self.picklefile))
         info = pickle.load(open(self.picklefile))
 
         self.numintervals = info[3]
@@ -95,7 +95,7 @@ class SearchDPS:
                         searchloc = self.search(loc, rRange, 1) #Initialize search generator for foward search
                         xx = ii
                         while xx < self.numintervals-1: #...search the foward part of hourglass...
-                            (newloc, fdistances, counter) = searchloc.next()
+                            (newloc, fdistances, counter) = next(searchloc)
                             xx = newloc[0]
                             #print newloc
                             try: xpts.append(self.freqs[newloc[1]])
@@ -108,7 +108,7 @@ class SearchDPS:
                         searchloc = self.search(loc, rRange, -1) #Initialize search generator for backward search
                         xx = ii
                         while xx > 0: #...then search the backward part....
-                            (newloc, bdistances, counter) = searchloc.next()
+                            (newloc, bdistances, counter) = next(searchloc)
                             xx = newloc[0]
                             #print newloc
                             try: xpts.append(self.freqs[newloc[1]])
@@ -123,7 +123,7 @@ class SearchDPS:
                         distance = sum(fdistances) + sum(bdistances) #Total distance walked
                         #distance = (sum(fdistances**2) + sum(bdistances**2))**0.5 #sum the squares?
                         #print distance #debug
-                        if distance in resultsdict.keys(): resultsdict[distance].append(loc[1])
+                        if distance in list(resultsdict.keys()): resultsdict[distance].append(loc[1])
                         else: resultsdict[distance] = [loc[1]]
                 self.startbin += self.windowsize*0.75 #Move over to next search window and start again,
                 self.endbin += self.windowsize*0.75 #overlapping by half a window
@@ -145,7 +145,7 @@ class SearchDPS:
             if stripend > len(self.rbins): stripend = len(self.rbins)-1
             strip = self.dps[coord[0]+deltay, stripstart:stripend] #Next strip in the hourglass
             #print len(strip)
-            next = np.array(filter(lambda x: x in np.argsort(strip)+(coord[1]-len(strip)/2), self.toppwrlocs[coord[0]+deltay, :])) #Column indices of top powers in the next row, if there is one. 
+            next = np.array([x for x in self.toppwrlocs[coord[0]+deltay, :] if x in np.argsort(strip)+(coord[1]-len(strip)/2)]) #Column indices of top powers in the next row, if there is one. 
             if len(next) == 0: #If there is no top power in strip, go to highest power but do not redraw hourglass
                 distances.append(abs(newcoord[1] - (np.argmax(strip)+(coord[1]-len(strip)/2))))
                 newloc = np.array([newcoord[0]+sign, np.argmax(strip)+(coord[1]-len(strip)/2)])
@@ -183,13 +183,13 @@ if __name__ == "__main__":
     if showhist:
         for i in range(len(dps.results)):
             rrange = dps.results[i].pop("rRange")
-            for k,v in dps.results[i].iteritems():
+            for k,v in dps.results[i].items():
                 if k < threshold:
                     for r in v:
-                        print k, dps.freqs[r]
+                        print(k, dps.freqs[r])
             hist = []
             cands = []
-            for k,v in dps.results[i].iteritems():
+            for k,v in dps.results[i].items():
                 for r in v:
                     if int(dps.freqs[r]) not in cands:
                         if int(dps.freqs[r]+0.75) not in cands:
@@ -204,7 +204,7 @@ if __name__ == "__main__":
             ax.set_xlabel("Distance [log(bins)]\nHourglass size: "+rrange)
             ax.set_title("Results")
             plt.show()
-    print "Search took",duration,"hours."
+    print("Search took",duration,"hours.")
     if showdps: closeplot()
 
 #SEEMS TO WORK BEST WITH SMALLER WINDOW SIZES, AND LARGER/SAME HOURGLASS SIZE, RELATIVELY

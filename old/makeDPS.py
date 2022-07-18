@@ -25,34 +25,34 @@ class makeDPS:
     def __init__(self, srcdatfile, intervals, harms, maxz, noffdot = 0, interbin = 0, forcelessN = 0, picklefile = None):
         if (len(picklefile)):
             picklefile = str(picklefile)
-            print ""
+            print("")
             self.inputfile = picklefile
             self.basefilename = picklefile[:picklefile.find("_", -15)]
             inf = presto.read_inffile(self.basefilename)
-            print "\nInitializing dynamic spectrum on %s" % (self.inputfile)
+            print("\nInitializing dynamic spectrum on %s" % (self.inputfile))
             self.info = pickle.load(open(picklefile))
             self.dynamicspectrum = self.info[0]
             self.numintervals = self.info[1]
             self.numsamples = self.info[2]
             self.intervallength = self.info[3]
-            print "Using pickled array!\n%d intervals\n%d samples per interval" % \
-                    (self.numintervals, self.numsamples)
+            print("Using pickled array!\n%d intervals\n%d samples per interval" % \
+                    (self.numintervals, self.numsamples))
             #This is not quite right yet (the pickled array doesnt look the same), but neither is interbinning...
 
         else:
-            print ""
+            print("")
             self.inputfile = srcdatfile
             self.basefilename = srcdatfile[:srcdatfile.find(".dat")]
             inffile = self.basefilename + ".inf" #Not necessary?
             inf = presto.read_inffile(self.basefilename)
 
-            print "\nInitializing dynamic spectrum on %s" % (self.inputfile)
+            print("\nInitializing dynamic spectrum on %s" % (self.inputfile))
 
-            print "Opening .dat file " + self.inputfile
+            print("Opening .dat file " + self.inputfile)
             infile = open(self.inputfile)
             #Stat the .dat file to get info on the file
             datinfo = os.stat(srcdatfile)
-            print datinfo[6], "bytes"
+            print(datinfo[6], "bytes")
 
             self.numintervals = intervals
             self.obstime = inf.dt * inf.N
@@ -70,15 +70,15 @@ class makeDPS:
             self.intervallength = self.numsamples * inf.dt
 
 
-            print "\nUsing %d intverals.\nEach interval is approximately %.2f seconds, containing %d samples, yielding %.2f seconds across the whole DPS." % \
-                  (self.numintervals, self.intervallength, self.numsamples, self.intervallength*self.numintervals)
-            print "Observation time for total time series is approximately %.2f seconds." % \
-                  (self.obstime)
+            print("\nUsing %d intverals.\nEach interval is approximately %.2f seconds, containing %d samples, yielding %.2f seconds across the whole DPS." % \
+                  (self.numintervals, self.intervallength, self.numsamples, self.intervallength*self.numintervals))
+            print("Observation time for total time series is approximately %.2f seconds." % \
+                  (self.obstime))
             self.truncation = 1 - (self.numintervals*self.numsamples)/float(inf.N)
-            print "Total time series truncated by %d samples (%d%%) to accomodate number of intervals.\n" % \
-                  (int(self.truncation*inf.N), np.rint(self.truncation*100))
+            print("Total time series truncated by %d samples (%d%%) to accomodate number of intervals.\n" % \
+                  (int(self.truncation*inf.N), np.rint(self.truncation*100)))
             if (noffdot):
-                print "Not searching ffdot plane for max powers...\n"
+                print("Not searching ffdot plane for max powers...\n")
             else:
                 pass
 
@@ -93,7 +93,7 @@ class makeDPS:
             self.data = open(self.basefilename+".dat")
             self.dynamicspectrum = np.zeros([self.numintervals, self.fft_len/self.dr], dtype=np.float32)
             for ii in range(self.numintervals):
-                print "Working on interval", ii+1
+                print("Working on interval", ii+1)
                 chunk = scipy.io.fread(self.data, self.numsamples, "f") #4-bytes?
                 chunk_fft = presto.rfft(chunk)
                 if (noffdot):
@@ -107,7 +107,7 @@ class makeDPS:
                 harm = 1
                 harmsum = self.harm_fold(self.dynamicspectrum[ii])
                 while harm < harms:
-                    (harm, powers) = harmsum.next()
+                    (harm, powers) = next(harmsum)
                 self.dynamicspectrum[ii] = powers
                 harmsum.close() #Is this necessary?
                 #self.dynamicspectrum[ii] /= self.dynamicspectrum[ii, self.fft_len/4:].mean() #Normalize, when and how?!

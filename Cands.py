@@ -18,7 +18,7 @@ resultsfile = str(sys.argv[-1])
 basefilename = resultsfile[:resultsfile.find("_results")]
 try: picklefile = open(basefilename+".pick")
 except IOError:
-    print "Cannot find the pickled DPS",basefilename+".pick"
+    print("Cannot find the pickled DPS",basefilename+".pick")
     sys.exit()
 results = pickle.load(open(resultsfile))
 dpsstart = results[1]
@@ -55,7 +55,7 @@ def makeplot(freq):
 
 def known_psrs(freqs):
     flags = []
-    harms = range(1,17) + [32]
+    harms = list(range(1,17)) + [32]
     fracs = [1.0, 1.5, 8.0/5, 1/6.0, 8/7.0, 4.0/3]
     for freq in freqs:
         for frac in fracs:
@@ -101,7 +101,7 @@ signssig = (np.mean((np.asarray(signslist))**2)-(signsmu)**2)**.5
 signsthreshold = signsmu - (zsigns * signssig)
 hidistthresh = distmu - (highzdist * distsig)
 hisignsthresh = signsmu - (highzsigns * signssig)
-print distthreshold, signsthreshold
+print(distthreshold, signsthreshold)
 for i in range(len(results)):
     l = results[i][0]
     d = results[i][1]

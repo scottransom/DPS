@@ -21,25 +21,25 @@ import os, copy, pickle, scipy.io, presto
 
 class MakeDPS:
     def __init__(self, srcdatfile, intervals, harms, maxz, noffdot = 0, interbin = 0, forcelessN = 0):
-        print ""
+        print("")
         self.inputfile = srcdatfile
         self.basefilename = srcdatfile[:srcdatfile.find(".dat")]
         inffile = self.basefilename + ".inf" #Not necessary?
         inf = presto.read_inffile(self.basefilename)
 
-        print "Initializing dynamic spectrum on %s" % (self.inputfile)
+        print("Initializing dynamic spectrum on %s" % (self.inputfile))
 
-        print "Opening .dat file " + self.inputfile
+        print("Opening .dat file " + self.inputfile)
         infile = open(self.inputfile)
         #Stat the .dat file to get info on the file
         datinfo = os.stat(srcdatfile)
-        print datinfo[6], "bytes"
+        print(datinfo[6], "bytes")
 
         self.numintervals = intervals
         self.obstime = inf.dt * inf.N
         self.numsamples = int(inf.N / self.numintervals)
-        print "Observation time for total time series is approximately %.2f seconds.\n" % \
-              (self.obstime)
+        print("Observation time for total time series is approximately %.2f seconds.\n" % \
+              (self.obstime))
 
         #Choose a FFT-friendly number of samples per interval
         moreN = pu.choose_N(self.numsamples)
@@ -53,18 +53,18 @@ class MakeDPS:
         self.intervallength = self.numsamples * inf.dt
 
 
-        print "Using %d intervals.\nEach interval is approximately %.2f seconds, containing %d samples, yielding %.2f seconds across the whole DPS." % \
-              (self.numintervals, self.intervallength, self.numsamples, self.intervallength*self.numintervals)
+        print("Using %d intervals.\nEach interval is approximately %.2f seconds, containing %d samples, yielding %.2f seconds across the whole DPS." % \
+              (self.numintervals, self.intervallength, self.numsamples, self.intervallength*self.numintervals))
         self.truncation = 1 - (self.numintervals*self.numsamples)/float(inf.N)
-        print "Total time series truncated by %d samples (%d%%) to accomodate number of intervals.\n" % \
-              (int(self.truncation*inf.N), np.rint(self.truncation*100))
+        print("Total time series truncated by %d samples (%d%%) to accomodate number of intervals.\n" % \
+              (int(self.truncation*inf.N), np.rint(self.truncation*100)))
         if (noffdot):
-            print "Not searching ffdot plane for max powers...\n"
+            print("Not searching ffdot plane for max powers...\n")
         elif (interbin):
-            print "Searching ffdot plane with interbinning across a max fdot of %d bins.\n" %maxz
+            print("Searching ffdot plane with interbinning across a max fdot of %d bins.\n" %maxz)
         else:
-            print "Searching ffdot plane for a max drift of %d bins; no interbinnnig.\n" %maxz
-        print "Summing %d harmonics.\n" %harms
+            print("Searching ffdot plane for a max drift of %d bins; no interbinnnig.\n" %maxz)
+        print("Summing %d harmonics.\n" %harms)
         self.fft_len = self.numsamples / 2
         numr = 200
         if interbin: self.dr = 0.5
@@ -77,7 +77,7 @@ class MakeDPS:
         self.data = open(self.basefilename+".dat")
         self.dynamicspectrum = np.zeros([self.numintervals, self.fft_len/self.dr], dtype=np.float32)
         for ii in range(self.numintervals):
-            print "Working on interval", ii+1
+            print("Working on interval", ii+1)
             chunk = scipy.io.fread(self.data, self.numsamples, "f") #4-bytes?
             chunk_fft = presto.rfft(chunk)
             if (noffdot):
@@ -93,7 +93,7 @@ class MakeDPS:
                 harm = 1
                 harmsum = self.harm_fold(self.dynamicspectrum[ii])
                 while harm < harms:
-                    (harm, powers) = harmsum.next()
+                    (harm, powers) = next(harmsum)
                 self.dynamicspectrum[ii] = powers
                 harmsum.close() #Is this necessary?
             else: pass

@@ -19,12 +19,12 @@ parser.add_option("-N", "--numcands", action="store", dest="numcands", help="Num
 resultsfile = str(sys.argv[-1])
 basefilename = resultsfile[:resultsfile.find("_results")]
 if options.numcands and options.threshold:
-    print "Please use either -t or -w option."
+    print("Please use either -t or -w option.")
     sys.exit()
 else: pass
 try: picklefile = open(basefilename+".pick")
 except IOError:
-    print "Cannot find the pickled DPS",basefilename+".pick"
+    print("Cannot find the pickled DPS",basefilename+".pick")
     sys.exit()
 results = pickle.load(open(resultsfile))
 dpsstart = results[1]
@@ -59,7 +59,7 @@ def makeplot(freq):
 
 def known_psrs(freqs):
     flags = []
-    harms = range(1,17) + [32]
+    harms = list(range(1,17)) + [32]
     fracs = [1.0, 1.5, 8.0/5, 1/6.0, 8/7.0, 4.0/3]
     for freq in freqs:
         for frac in fracs:
@@ -72,7 +72,7 @@ def makehist(numbins):
         rrange = results[i].pop("rRange")
         hist = []
         cands = []
-        for k,v in results[i].iteritems():
+        for k,v in results[i].items():
             for r in v:
                 if int(freqs[r+dpsstart]) not in cands:
                     if int(freqs[r+dpsstart]-0.75) not in cands:
@@ -92,7 +92,7 @@ flags = known_psrs(NGC6440freqs)
 for i in range(len(results)):
     rrange = int(results[i].pop("rRange"))
     if rrange == int(options.hgsize):
-        for k,v in results[i].iteritems():
+        for k,v in results[i].items():
             if options.threshold:
                 if k < int(options.threshold):
                     for r in v:
@@ -112,5 +112,5 @@ for i in range(len(results)):
                                         makeplot(cand)
                                     sys.exit()
                                 else: pass
-            else: print "Need -N or -T option."
+            else: print("Need -N or -T option.")
 #makehist(100)
