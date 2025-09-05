@@ -3,7 +3,7 @@
 # For manual browsing through a dynamic power spectrum
 # Written by Tim Pennucci, Summer 2008
 
-from Pgplot import *
+from presto.Pgplot import *
 import numpy as np
 import pickle, sys
 
@@ -86,13 +86,13 @@ NGC6544freqs = [326.8562625279606095, 238.891543]
 flags = []
 
 
-def goto(freq):
-    freqrange = 2  # Range to view in Hz
+def goto(freq, device="/XWIN"):
+    freqrange = 1  # Range to view in Hz
     step = dr / intervallength
     binrange = freqrange / step
     centerbin = freq / step
-    lor = centerbin - binrange / 2
-    hir = centerbin + binrange / 2
+    lor = int(centerbin - binrange / 2)
+    hir = int(centerbin + binrange / 2)
     chunkdps = dps[:, lor:hir]
     plot2d(
         chunkdps,
@@ -104,44 +104,10 @@ def goto(freq):
         image="antigrey",
         id=1,
         aspect=0.66,
-        device="/XWIN",
+        device=device,
     )
-    for (
-        flag
-    ) in (
-        flags
-    ):  # Put markers at frquencies where known pulsars and their harmonics lie.
-        if flag > freqs[lor] and flag < freqs[hir]:
-            ppgplot.pgsci(13)
-            ppgplot.pgpt(np.array([flag]), np.array([0]), 3)
-    closeplot()
-
-
-def makeplot(freq):
-    freqrange = 2  # Range to view in Hz
-    step = dr / intervallength
-    binrange = freqrange / step
-    centerbin = freq / step
-    lor = centerbin - binrange / 2
-    hir = centerbin + binrange / 2
-    chunkdps = dps[:, lor:hir]
-    plot2d(
-        chunkdps,
-        title="Dynamic Spectrum: " + basefilename,
-        rangex=(freqs[lor], freqs[hir]),
-        rangex2=(-binrange / 2, binrange / 2),
-        labx="Spin Frequency (Hz)",
-        laby="Interval",
-        image="antigrey",
-        id=1,
-        aspect=0.66,
-        device=basefilename + "_%6.3f" % freq + "Hz.ps/CPS",
-    )
-    for (
-        flag
-    ) in (
-        flags
-    ):  # Put markers at frquencies where known pulsars and their harmonics lie.
+    # Put markers at frequencies where known pulsars and their harmonics lie.
+    for flag in flags:
         if flag > freqs[lor] and flag < freqs[hir]:
             ppgplot.pgsci(13)
             ppgplot.pgpt(np.array([flag]), np.array([0]), 3)
@@ -175,7 +141,7 @@ def known_psrs(freqs):
 if __name__ == "__main__":
     picklefile = str(sys.argv[1])
     basefilename = picklefile[: picklefile.find(".pick")]
-    info = pickle.load(open(picklefile))
+    info = pickle.load(open(picklefile, "rb"))
     dps = info[0]
     rbins = info[1]
     freqs = info[2]
@@ -193,7 +159,7 @@ if __name__ == "__main__":
         freq = float(input("\nEnter spin frequency (Hz): "))
         goto(freq)
         gotoharms(freq)
-#        makeplot(freq)
+#        makeplot(freq, device=basefilename + "_%6.3f" % freq + "Hz.ps/CPS")
 #    for freq in M28freqs:
 #        goto(freq)
 #        gotoharms(freq)

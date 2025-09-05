@@ -16,9 +16,9 @@
 
 import numpy as np
 import scipy as spi
-import psr_utils as pu
-import os, copy, pickle, scipy.io, presto
-
+import presto.psr_utils as pu
+import os, copy, pickle
+from presto import presto
 
 class MakeDPS:
     def __init__(
@@ -27,13 +27,11 @@ class MakeDPS:
         print("")
         self.inputfile = srcdatfile
         self.basefilename = srcdatfile[: srcdatfile.find(".dat")]
-        inffile = self.basefilename + ".inf"  # Not necessary?
         inf = presto.read_inffile(self.basefilename)
 
         print("Initializing dynamic spectrum on %s" % (self.inputfile))
 
         print("Opening .dat file " + self.inputfile)
-        infile = open(self.inputfile)
         # Stat the .dat file to get info on the file
         datinfo = os.stat(srcdatfile)
         print(datinfo[6], "bytes")
@@ -41,14 +39,12 @@ class MakeDPS:
         self.numintervals = intervals
         self.obstime = inf.dt * inf.N
         self.numsamples = int(inf.N / self.numintervals)
-        print(
-            "Observation time for total time series is approximately %.2f seconds.\n"
-            % (self.obstime)
-        )
+        print(f"Time series duration is {self.obstime:.2f} seconds.\n")
 
         # Choose a FFT-friendly number of samples per interval
         moreN = pu.choose_N(self.numsamples)
         lessN = self.choose_N_less(self.numsamples)
+        print(lessN, self.numsamples, moreN)
         diff1 = 1 - (int(inf.N / moreN) * moreN / float(inf.N))
         diff2 = 1 - (int(inf.N / lessN) * lessN / float(inf.N))
         if forcelessN:
@@ -71,28 +67,23 @@ class MakeDPS:
         )
         self.truncation = 1 - (self.numintervals * self.numsamples) / float(inf.N)
         print(
-            "Total time series truncated by %d samples (%d%%) to accomodate number of intervals.\n"
+            "Total time series truncated by %d samples (%d%%) to accommodate number of intervals.\n"
             % (int(self.truncation * inf.N), np.rint(self.truncation * 100))
         )
         if noffdot:
             print("Not searching ffdot plane for max powers...\n")
         elif interbin:
             print(
-                "Searching ffdot plane with interbinning across a max fdot of %d bins.\n"
-                % maxz
+                f"Searching ffdot plane with interbinning across a max fdot of {maxz} bins.\n"
             )
         else:
             print(
-                "Searching ffdot plane for a max drift of %d bins; no interbinnnig.\n"
-                % maxz
+                f"Searching ffdot plane for a max drift of {maxz} bins; no interbinning.\n"
             )
-        print("Summing %d harmonics.\n" % harms)
-        self.fft_len = self.numsamples / 2
+        print(f"Summing {harms} harmonics.\n")
+        self.fft_len = self.numsamples // 2
         numr = 200
-        if interbin:
-            self.dr = 0.5
-        else:
-            self.dr = 1
+        self.dr = 0.5 if interbin else 1
         dz = 2
         numz = 2 * maxz + 1
         lowz = -maxz
@@ -100,11 +91,11 @@ class MakeDPS:
 
         self.data = open(self.basefilename + ".dat")
         self.dynamicspectrum = np.zeros(
-            [self.numintervals, self.fft_len / self.dr], dtype=np.float32
+            [self.numintervals, int(self.fft_len / self.dr)], dtype=np.float32
         )
         for ii in range(self.numintervals):
             print("Working on interval", ii + 1)
-            chunk = scipy.io.fread(self.data, self.numsamples, "f")  # 4-bytes?
+            chunk = np.fromfile(self.data, np.float32, self.numsamples)  # 4-bytes?
             chunk_fft = presto.rfft(chunk)
             if noffdot:
                 self.dynamicspectrum[ii] = abs(chunk_fft) ** 2
@@ -129,7 +120,7 @@ class MakeDPS:
             else:
                 pass
             self.dynamicspectrum[ii] /= self.dynamicspectrum[
-                ii, self.fft_len / self.dr / 4 :
+                ii, int(self.fft_len / self.dr / 4) :
             ].mean()  # Normalize, when and how?!
             # self.mean += self.dynamicspectrum[ii, self.fft_len/self.dr/4:].mean() #Normalize, when and how?!
         # self.dynamicspectrum /= (self.mean/self.numintervals) #Normalize...
@@ -143,7 +134,7 @@ class MakeDPS:
             + str(1 - noffdot)
             + str(1 - int(self.dr))
             + ".pick",
-            "w",
+            "wb",
         )
         info = (
             self.dynamicspectrum,
@@ -154,7 +145,7 @@ class MakeDPS:
             self.intervallength,
             self.dr,
         )
-        pickle.dump(info, picklefile, protocol=2)
+        pickle.dump(info, picklefile)
         picklefile.close()
 
     def harm_fold(self, powers):  # Scott's new harmonic summing routine, use Cython...
@@ -193,120 +184,19 @@ class MakeDPS:
                 Currently, this is 8 * 2 = 16.  (Altered from SR's choose_N)
         """
         # A list of 4-digit numbers that are highly factorable by small primes
-        goodfactors = [
-            1008,
-            1024,
-            1056,
-            1120,
-            1152,
-            1200,
-            1232,
-            1280,
-            1296,
-            1344,
-            1408,
-            1440,
-            1536,
-            1568,
-            1584,
-            1600,
-            1680,
-            1728,
-            1760,
-            1792,
-            1920,
-            1936,
-            2000,
-            2016,
-            2048,
-            2112,
-            2160,
-            2240,
-            2304,
-            2352,
-            2400,
-            2464,
-            2560,
-            2592,
-            2640,
-            2688,
-            2800,
-            2816,
-            2880,
-            3024,
-            3072,
-            3136,
-            3168,
-            3200,
-            3360,
-            3456,
-            3520,
-            3584,
-            3600,
-            3696,
-            3840,
-            3872,
-            3888,
-            3920,
-            4000,
-            4032,
-            4096,
-            4224,
-            4320,
-            4400,
-            4480,
-            4608,
-            4704,
-            4752,
-            4800,
-            4928,
-            5040,
-            5120,
-            5184,
-            5280,
-            5376,
-            5488,
-            5600,
-            5632,
-            5760,
-            5808,
-            6000,
-            6048,
-            6144,
-            6160,
-            6272,
-            6336,
-            6400,
-            6480,
-            6720,
-            6912,
-            7040,
-            7056,
-            7168,
-            7200,
-            7392,
-            7680,
-            7744,
-            7776,
-            7840,
-            7920,
-            8000,
-            8064,
-            8192,
-            8400,
-            8448,
-            8624,
-            8640,
-            8800,
-            8960,
-            9072,
-            9216,
-            9408,
-            9504,
-            9600,
-            9680,
-            9856,
-        ]
+        goodfactors = [1000, 1008, 1024, 1056, 1120, 1152, 1200, 1232, 1280,
+                    1296, 1344, 1408, 1440, 1536, 1568, 1584, 1600, 1680,
+                    1728, 1760, 1792, 1920, 1936, 2000, 2016, 2048, 2112,
+                    2160, 2240, 2304, 2352, 2400, 2464, 2560, 2592, 2640,
+                    2688, 2800, 2816, 2880, 3024, 3072, 3136, 3168, 3200,
+                    3360, 3456, 3520, 3584, 3600, 3696, 3840, 3872, 3888,
+                    3920, 4000, 4032, 4096, 4224, 4320, 4400, 4480, 4608,
+                    4704, 4752, 4800, 4928, 5040, 5120, 5184, 5280, 5376,
+                    5488, 5600, 5632, 5760, 5808, 6000, 6048, 6144, 6160,
+                    6272, 6336, 6400, 6480, 6720, 6912, 7040, 7056, 7168,
+                    7200, 7392, 7680, 7744, 7776, 7840, 7920, 8000, 8064,
+                    8192, 8400, 8448, 8624, 8640, 8800, 8960, 9072, 9216,
+                    9408, 9504, 9600, 9680, 9856, 10000]
         if orig_N < 10000:
             return 0
         # Get the number represented by the first 4 digits of orig_N
@@ -316,20 +206,14 @@ class MakeDPS:
         for ii in range(len(goodfactors)):
             if goodfactors[ii] > first4:
                 break
-        if ii > 0:
-            new_N = goodfactors[ii - 1]
-        else:
-            new_N = goodfactors[ii]
+        new_N = goodfactors[ii - 1] if ii else goodfactors[ii]
         while new_N <= orig_N:
             new_N *= 10
-        new_N /= 10
+        new_N //= 10
         # Finally, compare new_N to the closest power_of_two
         # greater than orig_N.  Take the closest.
         two_N = 2
         while two_N <= orig_N:
             two_N *= 2
-        two_N /= 2
-        if two_N > new_N:
-            return two_N
-        else:
-            return new_N
+        two_N //= 2
+        return max(two_N, new_N)
